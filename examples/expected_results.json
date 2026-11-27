@@ -1,0 +1,29 @@
+{
+  "scenario_id": "S001",
+  "name": "Mini Shop Architectural Regression",
+  "base_path": "examples/before",
+  "head_path": "examples/after",
+  "expected_findings": [
+    {
+      "agent": "dependencies",
+      "category": "architecture",
+      "file": "prices.py",
+      "problem": "Circular dependency",
+      "evidence": "orders -> prices -> orders"
+    },
+    {
+      "agent": "technical_debt",
+      "category": "quality",
+      "file": "orders.py",
+      "problem": "Increased complexity",
+      "evidence": "Nested conditional statements"
+    },
+    {
+      "agent": "security",
+      "category": "security",
+      "file": "security.py",
+      "problem": "Unsafe eval usage",
+      "evidence": "eval(user_input)"
+    }
+  ]
+}
