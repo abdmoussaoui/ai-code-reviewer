@@ -1,0 +1,9 @@
+[
+    {
+        "id": "ARCH001",
+        "source": "prices",
+        "target": "orders",
+        "description": "The pricing module must not depend on the orders module.",
+        "severity": "high"
+    }
+]
