@@ -1,0 +1,23 @@
+{
+    "complexity": {
+        "id": "QUAL001",
+        "threshold": 10,
+        "min_increase": 3,
+        "high_threshold": 15,
+        "recommendation": "Simplify the function by reducing decision points and separating responsibilities."
+    },
+    "nesting": {
+        "id": "QUAL002",
+        "threshold": 3,
+        "min_increase": 2,
+        "high_threshold": 5,
+        "recommendation": "Reduce nested control structures using early returns or helper functions."
+    },
+    "length": {
+        "id": "QUAL003",
+        "threshold": 50,
+        "min_increase": 20,
+        "high_threshold": 100,
+        "recommendation": "Split the function into smaller and more focused functions."
+    }
+}
