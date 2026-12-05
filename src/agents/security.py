@@ -12,9 +12,12 @@ from src.tools.security_rules import (
     evaluate_security_issues
 )
 
+from src.tools.security_batch_context import (
+    security_batch_context
+)
 
-def security_agent(state: ReviewState) -> dict:
 
+def _security_agent_core(state: ReviewState) -> dict:
     issues = []
     errors = []
 
@@ -113,3 +116,10 @@ def security_agent(state: ReviewState) -> dict:
         }
 
     return output
+
+#
+def security_agent(state: ReviewState) -> dict:
+
+    with security_batch_context(state):
+
+        return _security_agent_core(state)

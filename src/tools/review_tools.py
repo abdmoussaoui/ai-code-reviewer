@@ -19,5 +19,8 @@ def prepare_review(base_path: str, head_path: str) -> ReviewState:
         "review_required": False,
         "verification_requests": [],
         "iteration_count": 0,
-        "errors": {}
+        "errors": {},
+        "completed_agents": [],
+        "use_llm": False,
+
     }

@@ -8,7 +8,9 @@ from src.tools.security_tools import (
 
 from src.tools.bandit_tools import analyze_with_bandit
 from src.tools.semgrep_tools import analyze_with_semgrep
-
+from src.tools.security_batch_context import (
+    get_security_tool_results
+)
 
 RULE_MAPPING = {
     "B307": "SEC001",
@@ -106,14 +108,18 @@ def analyze_file_security(file_path: str) -> list[dict]:
             "source": "AST"
         })
 
-    for issue in analyze_with_bandit(file_path):
+    for issue in get_security_tool_results("Bandit",file_path,analyze_with_bandit ):
 
         issues.append({
             **issue,
             "source": "Bandit"
         })
 
-    for issue in analyze_with_semgrep(file_path):
+    for issue in get_security_tool_results(
+    "Semgrep",
+    file_path,
+    analyze_with_semgrep
+):
 
         issues.append({
             **issue,
