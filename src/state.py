@@ -23,3 +23,5 @@ class ReviewState(TypedDict, total=False):
 
     # Gestion des erreurs
     errors: dict[str, str]
+    # Option pour utiliser le LLM 
+    use_llm: bool
