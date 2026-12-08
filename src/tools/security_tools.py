@@ -45,7 +45,7 @@ def get_call_name(node) -> str:
 
 def detect_dangerous_calls(file_path: str) -> list[dict]:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source, filename=str(file_path))
 
     issues = []
@@ -86,7 +86,7 @@ SENSITIVE_NAMES = {
 
 def detect_hardcoded_secrets(file_path: str) -> list[dict]:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source, filename=str(file_path))
 
     issues = []

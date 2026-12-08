@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="260" viewBox="0 0 700 260">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial" fill="#1e293b">
+<text x="350" y="30" text-anchor="middle" font-size="20">Global evaluation metrics</text>
+<text x="20" y="86">Precision</text>
+<rect x="130" y="65" width="430" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="130" y="65" width="351.8181818181818" height="30" rx="5" fill="#2563eb"/>
+<text x="575" y="86">81.82%</text>
+<text x="20" y="146">Recall</text>
+<rect x="130" y="125" width="430" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="130" y="125" width="430.0" height="30" rx="5" fill="#2563eb"/>
+<text x="575" y="146">100.00%</text>
+<text x="20" y="206">F1-score</text>
+<rect x="130" y="185" width="430" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="130" y="185" width="387.0" height="30" rx="5" fill="#2563eb"/>
+<text x="575" y="206">90.00%</text>
+</g></svg>

@@ -18,7 +18,7 @@ def find_function_line(
     function_name: str
 ) -> int | None:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source)
 
     functions = collect_functions(tree)
