@@ -1,0 +1,6 @@
+experiment,scenario,pr_number,expected,matched,additional,missed,total_detected,architecture,quality,security,verification_cycles,execution_time_seconds
+EXP-01,Architecture,1,1,1,0,0,1,1,0,0,0,36.81
+EXP-02,Technical Debt,2,3,3,0,0,3,0,3,0,0,24.37
+EXP-03,Security,4,5,5,2,0,7,0,0,7,1,9.02
+EXP-04,Combined,5,9,9,2,0,11,1,3,7,1,
+EXP-05,Clean Modification,6,0,0,0,0,0,0,0,0,0,17.32

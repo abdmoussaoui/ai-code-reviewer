@@ -1,0 +1,120 @@
+{
+    "experiments": 5,
+    "expected": 18,
+    "matched": 18,
+    "additional": 4,
+    "missed": 0,
+    "total_detected": 22,
+    "categories": {
+        "architecture": 2,
+        "quality": 6,
+        "security": 14
+    },
+    "metrics": {
+        "precision": 0.8181818181818182,
+        "recall": 1.0,
+        "f1_score": 0.9
+    },
+    "experiments_details": [
+        {
+            "experiment": "EXP-01",
+            "scenario": "Architecture",
+            "pr_number": "1",
+            "expected": 1,
+            "matched": 1,
+            "additional": 0,
+            "missed": 0,
+            "total_detected": 1,
+            "architecture": 1,
+            "quality": 0,
+            "security": 0,
+            "verification_cycles": 0,
+            "execution_time_seconds": 36.81,
+            "metrics": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1_score": 1.0
+            }
+        },
+        {
+            "experiment": "EXP-02",
+            "scenario": "Technical Debt",
+            "pr_number": "2",
+            "expected": 3,
+            "matched": 3,
+            "additional": 0,
+            "missed": 0,
+            "total_detected": 3,
+            "architecture": 0,
+            "quality": 3,
+            "security": 0,
+            "verification_cycles": 0,
+            "execution_time_seconds": 24.37,
+            "metrics": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1_score": 1.0
+            }
+        },
+        {
+            "experiment": "EXP-03",
+            "scenario": "Security",
+            "pr_number": "4",
+            "expected": 5,
+            "matched": 5,
+            "additional": 2,
+            "missed": 0,
+            "total_detected": 7,
+            "architecture": 0,
+            "quality": 0,
+            "security": 7,
+            "verification_cycles": 1,
+            "execution_time_seconds": 9.02,
+            "metrics": {
+                "precision": 0.7142857142857143,
+                "recall": 1.0,
+                "f1_score": 0.8333333333333334
+            }
+        },
+        {
+            "experiment": "EXP-04",
+            "scenario": "Combined",
+            "pr_number": "5",
+            "expected": 9,
+            "matched": 9,
+            "additional": 2,
+            "missed": 0,
+            "total_detected": 11,
+            "architecture": 1,
+            "quality": 3,
+            "security": 7,
+            "verification_cycles": 1,
+            "execution_time_seconds": null,
+            "metrics": {
+                "precision": 0.8181818181818182,
+                "recall": 1.0,
+                "f1_score": 0.9
+            }
+        },
+        {
+            "experiment": "EXP-05",
+            "scenario": "Clean Modification",
+            "pr_number": "6",
+            "expected": 0,
+            "matched": 0,
+            "additional": 0,
+            "missed": 0,
+            "total_detected": 0,
+            "architecture": 0,
+            "quality": 0,
+            "security": 0,
+            "verification_cycles": 0,
+            "execution_time_seconds": 17.32,
+            "metrics": {
+                "precision": null,
+                "recall": null,
+                "f1_score": null
+            }
+        }
+    ]
+}
