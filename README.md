@@ -237,3 +237,30 @@ ai-code-reviewer/
 - [Dépôt SmartShop](https://github.com/abdmoussaoui/smartshop)
 
 Projet réalisé en binôme dans le cadre du module Intelligence artificielle agentique.
+
+
+### Export des rapports
+
+Dans l'onglet **Report**, téléchargez le rapport au format Markdown
+ou PDF A4, généré en mémoire avec ReportLab.
+
+Le rapport PDF contient :
+
+- Les résultats de l'analyse multi-agents.
+- La configuration de la revue.
+- Les anomalies détectées et leurs niveaux de gravité.
+- Les résultats des vérifications agentiques.
+- La synthèse finale, locale ou enrichie par un LLM.
+
+Les graphes d'architecture sont intégrés lorsque l'exécutable
+Graphviz est disponible. Dans le cas contraire, leur indisponibilité
+est signalée dans le rapport.
+
+Le téléchargement ne déclenche pas une nouvelle analyse.
+
+Les motifs courants de secrets sont masqués dans le PDF.
+Il reste néanmoins recommandé de vérifier le rapport avant
+de le partager.
+
+L'export PDF nécessite une police Unicode compatible,
+telle qu'Arial sous Windows ou DejaVu Sans.
