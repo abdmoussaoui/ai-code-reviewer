@@ -37,31 +37,11 @@ class ComplexityVisitor(ast.NodeVisitor):
         pass
 
 
-# def calculate_complexity(file_path: str) -> dict:
 
-#     source = Path(file_path).read_text(encoding="utf-8")
-#     tree = ast.parse(source, filename=str(file_path))
-
-#     results = {}
-
-#     for node in ast.walk(tree):
-
-#         if isinstance(node, (
-#             ast.FunctionDef,
-#             ast.AsyncFunctionDef
-#         )):
-#             visitor = ComplexityVisitor()
-
-#             for statement in node.body:
-#                 visitor.visit(statement)
-
-#             results[node.name] = visitor.complexity
-
-#     return results
 
 def calculate_complexity(file_path: str) -> dict:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source)
 
     results = {}
@@ -120,31 +100,11 @@ class NestingVisitor(ast.NodeVisitor):
         pass
 
 
-# def calculate_nesting_depth(file_path: str) -> dict:
 
-#     source = Path(file_path).read_text(encoding="utf-8")
-#     tree = ast.parse(source, filename=str(file_path))
-
-#     results = {}
-
-#     for node in ast.walk(tree):
-
-#         if isinstance(node, (
-#             ast.FunctionDef,
-#             ast.AsyncFunctionDef
-#         )):
-#             visitor = NestingVisitor()
-
-#             for statement in node.body:
-#                 visitor.visit(statement)
-
-#             results[node.name] = visitor.max_depth
-
-#     return results
 
 def calculate_nesting_depth(file_path: str) -> dict:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source)
 
     results = {}
@@ -160,30 +120,12 @@ def calculate_nesting_depth(file_path: str) -> dict:
 
     return results
 
-# def calculate_function_length(file_path: str) -> dict:
-
-#     source = Path(file_path).read_text(encoding="utf-8")
-#     tree = ast.parse(source, filename=str(file_path))
-
-#     results = {}
-
-#     for node in ast.walk(tree):
-
-#         if isinstance(node, (
-#             ast.FunctionDef,
-#             ast.AsyncFunctionDef
-#         )):
-#             length = node.end_lineno - node.lineno + 1
-
-#             results[node.name] = length
-
-#     return results
 
 
 
 def calculate_function_length(file_path: str) -> dict:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source)
 
     return {
@@ -194,7 +136,7 @@ def calculate_function_length(file_path: str) -> dict:
 
 def detect_duplicate_functions(file_path: str) -> list[dict]:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source, filename=str(file_path))
 
     signatures = {}

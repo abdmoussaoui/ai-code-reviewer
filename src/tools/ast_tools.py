@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 def extract_imports(file_path: str) -> set[str]:
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source, filename=str(file_path))
 
     imports = set()
@@ -26,7 +26,7 @@ def extract_internal_imports(
     available_modules: set[str]
 ) -> dict[str, int]:
 
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     tree = ast.parse(source, filename=str(file_path))
 
     imports = {}

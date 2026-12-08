@@ -6,7 +6,7 @@ import networkx as nx
 
 
 def load_architecture_rules(file_path: str) -> list[dict]:
-    source = Path(file_path).read_text(encoding="utf-8")
+    source = Path(file_path).read_text(encoding="utf-8-sig")
     return json.loads(source)
 
 
