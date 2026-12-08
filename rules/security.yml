@@ -1,0 +1,28 @@
+rules:
+  - id: semgrep-unsafe-eval
+    languages:
+      - python
+    message: Potentially unsafe eval usage
+    severity: ERROR
+    pattern: eval(...)
+
+  - id: semgrep-unsafe-exec
+    languages:
+      - python
+    message: Potentially unsafe exec usage
+    severity: ERROR
+    pattern: exec(...)
+
+  - id: semgrep-unsafe-system
+    languages:
+      - python
+    message: Potentially unsafe system command
+    severity: ERROR
+    pattern: os.system(...)
+
+  - id: semgrep-unsafe-pickle
+    languages:
+      - python
+    message: Potentially unsafe deserialization
+    severity: WARNING
+    pattern: pickle.loads(...)

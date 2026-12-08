@@ -1,0 +1,27 @@
+{
+    "SEC001": {
+        "title": "Potentially unsafe eval usage",
+        "severity": "high",
+        "recommendation": "Replace eval with explicit operations or safe parsing."
+    },
+    "SEC002": {
+        "title": "Potentially unsafe exec usage",
+        "severity": "high",
+        "recommendation": "Avoid executing dynamically generated code."
+    },
+    "SEC003": {
+        "title": "Potential command injection risk",
+        "severity": "high",
+        "recommendation": "Avoid shell execution with untrusted input."
+    },
+    "SEC004": {
+        "title": "Potentially unsafe deserialization",
+        "severity": "high",
+        "recommendation": "Avoid pickle for untrusted data and use safer data formats."
+    },
+    "SEC005": {
+        "title": "Potential hardcoded secret",
+        "severity": "high",
+        "recommendation": "Use environment variables or a secret manager. Rotate the secret if it has been exposed."
+    }
+}
