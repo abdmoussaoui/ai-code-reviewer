@@ -1,18 +1,34 @@
 import streamlit as st
 from time import perf_counter
+from datetime import datetime
 from src.cli import SECURITY_MODES
 import graphviz
+import altair as alt
+import pandas as pd
 from src.tools.graph_tools import build_dependency_graph
 from src.tools.github_tools import prepare_github_review
+from src.tools.pdf_report_tools import generate_pdf_report
+from src.tools.report_presentation import split_report_synthesis, safe_display_markdown
 
 from src.orchestration.workflow import (
     run_review,
     ReviewPreparationError
 )
 
+PALETTE = {
+    "total": "#64748B",
+    "high": "#DC2626",
+    "medium": "#D97706",
+    "low": "#16A34A",
+    "primary": "#2563EB",
+    "architecture": "#2563EB",
+    "quality": "#7C3AED",
+    "security": "#0F766E",
+}
+
 st.set_page_config(
     page_title="AI Code Reviewer",
-    page_icon="🔍",
+    page_icon=":material/code:",
     layout="wide"
 )
 
@@ -22,21 +38,34 @@ if "review_result" not in st.session_state:
 if "execution_time" not in st.session_state:
     st.session_state.execution_time = None
 
-for key in ("architecture_snapshot", "architecture_error", "review_source"):
+for key in ("architecture_snapshot", "architecture_error", "review_source",
+            "review_configuration", "reviewed_at", "pdf_report", "pdf_error"):
     if key not in st.session_state:
         st.session_state[key] = None
 
-st.title("🔍 AI Code Reviewer")
-
-st.subheader(
-    "Multi-Agent Code Review & Architectural Regression Detection"
-)
+st.markdown("""
+<style>
+.block-container { padding-top: 2rem; max-width: 1440px; }
+h1, h2, h3 { letter-spacing: -0.025em; }
+h1 { font-size: 1.85rem !important; }
+[data-testid="stMetric"] { border: 1px solid rgba(100, 116, 139, .3); border-radius: 6px; padding: 1rem; }
+[data-testid="stMetricValue"] { font-size: 1.65rem; }
+[data-testid="stSidebar"] { border-right: 1px solid rgba(100, 116, 139, .3); }
+[data-testid="stTabs"] [role="tab"] { font-weight: 500; padding: .75rem 1rem; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { color: #2563EB; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background-color: #2563EB; }
+[data-testid="stSidebar"] .stButton button { font-weight: 600; }
+[data-testid="stExpander"] { border-radius: 6px; }
+</style>
+""", unsafe_allow_html=True)
+st.title(":material/code: AI Code Reviewer")
+st.caption("Multi-agent code intelligence")
 
 # Sidebar configuration
 
 with st.sidebar:
 
-    st.header("⚙️ Review Configuration")
+    st.header(":material/settings: Configuration", anchor=False)
 
     source_mode = st.radio(
         "Review source",
@@ -45,6 +74,7 @@ with st.sidebar:
 
     if source_mode == "Local folders":
 
+        st.markdown(":material/folder_open: **Local directories**")
         base_path = st.text_input(
             "Base version",
             value="examples/before"
@@ -57,6 +87,7 @@ with st.sidebar:
 
     else:
 
+        st.markdown(":material/account_tree: **GitHub pull request**")
         pr_url = st.text_input(
             "Public Pull Request URL",
             value="https://github.com/psf/requests/pull/7441"
@@ -89,15 +120,36 @@ with st.sidebar:
 
     batch, cache, parallel = SECURITY_MODES[security_mode]
 
+    st.divider()
+    st.caption("AI SYNTHESIS")
     enable_llm = st.checkbox(
         "Enable Cloud LLM",
         value=False
     )
 
     run_button = st.button(
-        "🚀 Start Review",
-        type="primary"
+        "Start Review",
+        type="primary",
+        icon=":material/play_arrow:",
+        width="stretch"
     )
+
+
+def severity_metric(label, value, severity, icon_path):
+    """Render a compact metric with a semantic accent and a local vector icon."""
+    color = PALETTE[severity]
+    st.html(f"""
+        <div style="border: 1px solid rgba(100,116,139,.3); border-left: 3px solid {color};
+                    border-radius: 6px; padding: 1rem; min-height: 110px;">
+            <div style="display:flex; align-items:center; gap:.5rem; font-size:.875rem;">
+                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"
+                     fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round">{icon_path}</svg>
+                <span>{label}</span>
+            </div>
+            <div style="color:{color}; font-size:1.65rem; font-weight:600; margin-top:.4rem;">{value}</div>
+        </div>
+    """)
 
 
 def compute_dashboard_statistics(result):
@@ -164,7 +216,8 @@ def create_dependency_chart(graph, new_edges=None):
 
     chart = graphviz.Digraph()
 
-    chart.attr(rankdir="TB")
+    chart.attr(rankdir="TB", bgcolor="transparent")
+    chart.attr("node", fontname="Arial", color="#CBD5E1", fontcolor="#0F172A", style="rounded,filled", fillcolor="#FFFFFF", margin="0.15")
 
     node_ids = {
         node: f"n{index}"
@@ -186,7 +239,7 @@ def create_dependency_chart(graph, new_edges=None):
         chart.edge(
             node_ids[source],
             node_ids[target],
-            color="red" if is_new else "gray",
+            color="#DC2626" if is_new else "#94A3B8",
             penwidth="3" if is_new else "1"
         )
 
@@ -229,7 +282,7 @@ def execute_review(base, head, options):
 
 # Main content
 
-st.header("Review Overview")
+st.header("Review overview", anchor=False)
 
 if run_button:
 
@@ -238,6 +291,10 @@ if run_button:
     st.session_state.architecture_snapshot = None
     st.session_state.architecture_error = None
     st.session_state.review_source = None
+    st.session_state.pdf_report = None
+    st.session_state.pdf_error = None
+    st.session_state.review_configuration = None
+    st.session_state.reviewed_at = None
 
     try:
 
@@ -287,6 +344,12 @@ if run_button:
         st.session_state.architecture_snapshot = snapshot
         st.session_state.architecture_error = graph_error
         st.session_state.review_source = review_source
+        st.session_state.review_configuration = {
+            "execution_mode": execution_mode,
+            "security_optimization": security_mode,
+            "cloud_synthesis": enable_llm,
+        }
+        st.session_state.reviewed_at = datetime.now().astimezone()
 
         st.session_state.execution_time = (
             perf_counter() - start_time
@@ -323,7 +386,7 @@ if st.session_state.review_result is not None:
 
     else:
 
-        st.success("Code review completed successfully!")
+        st.success("Review completed.")
 
     review_source = st.session_state.review_source or {}
 
@@ -359,11 +422,11 @@ if st.session_state.review_result is not None:
         tab_verification,
         tab_report
     ) = st.tabs([
-        "📊 Overview",
-        "🔍 Findings",
-        "🏗️ Architecture",
-        "🤖 Verification",
-        "📄 Report"
+        ":material/dashboard: Overview",
+        ":material/search_check: Findings",
+        ":material/account_tree: Architecture",
+        ":material/verified_user: Verification",
+        ":material/description: Report"
     ])
 
     with tab_overview:
@@ -373,29 +436,27 @@ if st.session_state.review_result is not None:
         errors = result.get("errors", {})
 
         agents = [
-            ("Dependency Analyst", "dependencies", "dependency_issues"),
-            ("Technical Debt Detector", "technical_debt", "quality_issues"),
-            ("Security Reviewer", "security", "security_issues")
+            ("Dependency Analyst", "dependencies", "dependency_issues", "account_tree"),
+            ("Technical Debt Detector", "technical_debt", "quality_issues", "code"),
+            ("Security Reviewer", "security", "security_issues", "shield")
         ]
 
         columns = st.columns(4)
 
-        for column, (name, agent_id, issues_key) in zip(
+        for column, (name, agent_id, issues_key, icon) in zip(
             columns[:3], agents
         ):
 
             with column:
 
-                st.markdown(f"**{name}**")
+                st.markdown(f":material/{icon}: **{name}**")
 
                 if agent_id in errors:
-                    st.error("Analysis error")
-
+                    st.badge("Analysis error", color="red", icon=":material/error:")
                 elif agent_id in completed_agents:
-                    st.success("Completed")
-
+                    st.badge("Completed", color="green", icon=":material/check_circle:")
                 else:
-                    st.info("Not completed")
+                    st.badge("Not completed", color="gray", icon=":material/schedule:")
 
                 st.metric(
                     "Issues",
@@ -404,45 +465,49 @@ if st.session_state.review_result is not None:
 
         with columns[3]:
 
-            st.markdown("**Synthesizer**")
+            st.markdown(":material/assignment: **Synthesizer**")
 
             if "synthesis" in errors:
-                st.error("Synthesis error")
+                st.badge("Synthesis error", color="red", icon=":material/error:")
 
             elif isinstance(report, str) and report.strip():
 
                 if errors:
-                    st.warning("Partial report")
+                    st.badge("Partial report", color="orange", icon=":material/warning:")
                 else:
-                    st.success("Report generated")
+                    st.badge("Report generated", color="green", icon=":material/check_circle:")
 
             else:
-                st.warning("Report unavailable")
+                st.badge("Report unavailable", color="orange", icon=":material/warning:")
 
         st.divider()
         stats = compute_dashboard_statistics(result)
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric("Total Issues", stats["total"])
-        col2.metric("🔴 High", stats["high"])
-        col3.metric("🟠 Medium", stats["medium"])
-        col4.metric("🟢 Low", stats["low"])
+        with col1:
+            severity_metric("Total findings", stats["total"], "total", '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>')
+        with col2:
+            severity_metric("High severity", stats["high"], "high", '<path d="M12 3 2 21h20L12 3z"/><path d="M12 9v4m0 4h.01"/>')
+        with col3:
+            severity_metric("Medium severity", stats["medium"], "medium", '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>')
+        with col4:
+            severity_metric("Low severity", stats["low"], "low", '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')
 
         st.divider()
 
         col1, col2, col3 = st.columns(3)
 
-        col1.metric("Architecture", stats["architecture"])
-        col2.metric("Technical Debt", stats["quality"])
-        col3.metric("Security", stats["security"])
+        col1.metric("Architecture", stats["architecture"], icon=":material/account_tree:")
+        col2.metric("Technical Debt", stats["quality"], icon=":material/code:")
+        col3.metric("Security", stats["security"], icon=":material/shield:")
 
         st.divider()
 
         col1, col2 = st.columns(2)
 
-        col1.metric("Changed Files", stats["changed_files"])
-        col2.metric("Verification Cycles", stats["iterations"])
+        col1.metric("Changed Files", stats["changed_files"], icon=":material/difference:")
+        col2.metric("Verification Cycles", stats["iterations"], icon=":material/verified_user:")
 
         with st.expander("Changed files"):
             changed_files = result.get("changed_files", [])
@@ -471,12 +536,18 @@ if st.session_state.review_result is not None:
                 ]
             }
 
-            st.bar_chart(
-                severity_data,
-                x="Severity",
-                y="Issues",
-                color="#DC2626"
+            severity_chart = alt.Chart(pd.DataFrame(severity_data)).mark_bar().encode(
+                x=alt.X("Severity:N", sort=["High", "Medium", "Low"]),
+                y=alt.Y("Issues:Q", axis=alt.Axis(tickMinStep=1)),
+                color=alt.Color(
+                    "Severity:N",
+                    scale=alt.Scale(domain=["High", "Medium", "Low"],
+                                    range=[PALETTE["high"], PALETTE["medium"], PALETTE["low"]]),
+                    legend=None
+                ),
+                tooltip=["Severity", "Issues"]
             )
+            st.altair_chart(severity_chart, width="stretch")
 
         with chart2:
 
@@ -495,12 +566,20 @@ if st.session_state.review_result is not None:
                 ]
             }
 
-            st.bar_chart(
-                category_data,
-                x="Category",
-                y="Issues",
-                color="#2563EB"
+            category_chart = alt.Chart(pd.DataFrame(category_data)).mark_bar().encode(
+                x=alt.X("Category:N", sort=["Architecture", "Technical Debt", "Security"]),
+                y=alt.Y("Issues:Q", axis=alt.Axis(tickMinStep=1)),
+                color=alt.Color(
+                    "Category:N",
+                    scale=alt.Scale(
+                        domain=["Architecture", "Technical Debt", "Security"],
+                        range=[PALETTE["architecture"], PALETTE["quality"], PALETTE["security"]],
+                    ),
+                    legend=None,
+                ),
+                tooltip=["Category", "Issues"],
             )
+            st.altair_chart(category_chart, width="stretch")
         if result.get("review_required"):
 
             st.warning("Human review required.")
@@ -508,13 +587,14 @@ if st.session_state.review_result is not None:
 
         st.metric(
             "Execution Time",
-            f"{st.session_state.execution_time:.2f} s"
+            f"{st.session_state.execution_time:.2f} s",
+            icon=":material/schedule:"
         )
 
     with tab_findings:
         st.divider()
 
-        st.subheader("Detailed Findings")
+        st.subheader(":material/search_check: Detailed Findings")
 
         issues = prepare_issues_table(result)
 
@@ -552,19 +632,35 @@ if st.session_state.review_result is not None:
 
         if filtered_issues:
 
+            with st.expander("Findings at a glance", expanded=True):
+                for issue in filtered_issues:
+                    badge_column, detail_column = st.columns([1, 5])
+                    severity = issue["Severity"]
+                    with badge_column:
+                        st.badge(severity.title(), color={
+                            "high": "red", "medium": "orange", "low": "green"
+                        }.get(severity, "gray"))
+                    with detail_column:
+                        st.text(f"{issue['Rule']} | {issue['File']}:{issue['Line']} | {issue['Title']}")
+
             st.dataframe(
                 filtered_issues,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 
         else:
 
-            st.info("No issues match the selected filters.")
+            if issues:
+                st.info("No findings match the selected filters.")
+            elif result.get("errors"):
+                st.warning("No findings are available; one or more analyses failed.")
+            else:
+                st.info("No findings were detected by this review.")
 
     with tab_architecture:
         st.divider()
-        st.subheader("Architecture Comparison")
+        st.subheader(":material/account_tree: Architecture Comparison")
 
         snapshot = st.session_state.architecture_snapshot
 
@@ -598,7 +694,7 @@ if st.session_state.review_result is not None:
     with tab_verification:
         st.divider()
 
-        st.subheader("Agentic Verification")
+        st.subheader(":material/verified_user: Agentic Verification")
 
         col1, col2, col3 = st.columns(3)
 
@@ -666,18 +762,56 @@ if st.session_state.review_result is not None:
 
             st.divider()
 
-            st.subheader("Final Review Report")
+            st.subheader(":material/description: Final Review Report")
 
-            st.download_button(
-                label="📥 Download Review Report",
-                data=report,
-                file_name="ai_code_review.md",
-                mime="text/markdown"
-            )
+            if st.session_state.pdf_report is None and st.session_state.pdf_error is None:
+                try:
+                    st.session_state.pdf_report = generate_pdf_report(
+                        result,
+                        source=st.session_state.review_source,
+                        configuration=st.session_state.review_configuration,
+                        execution_time=st.session_state.execution_time,
+                        architecture=st.session_state.architecture_snapshot,
+                        reviewed_at=st.session_state.reviewed_at,
+                    )
+                except Exception:
+                    st.session_state.pdf_error = True
 
-            st.markdown(report)
+            markdown_column, pdf_column = st.columns(2)
+            with markdown_column:
+                st.download_button(
+                    label="Download Markdown (.md)", icon=":material/download:",
+                    data=report, file_name="ai_code_review.md", mime="text/markdown",
+                    width="stretch", on_click="ignore"
+                )
+            with pdf_column:
+                if st.session_state.pdf_report is not None:
+                    st.download_button(
+                        label="Download PDF (.pdf)", icon=":material/picture_as_pdf:",
+                        data=st.session_state.pdf_report, file_name="ai_code_review.pdf",
+                        mime="application/pdf", width="stretch", on_click="ignore"
+                    )
+                else:
+                    st.warning("PDF export is unavailable for this review. Markdown export remains available.")
+
+            with st.container(border=True):
+                prefix, synthesis_mode, synthesis, suffix = split_report_synthesis(report)
+                st.markdown(prefix)
+                if synthesis_mode:
+                    st.subheader(":material/neurology: AI-Generated Synthesis")
+                    st.badge(synthesis_mode.replace("_", " "), color="blue")
+                    if synthesis_mode == "HYBRID":
+                        st.caption("AI-generated synthesis requires human verification.")
+                    st.markdown(safe_display_markdown(synthesis))
+                    if suffix:
+                        st.markdown(suffix)
+                elif prefix != report:
+                    st.markdown(report)
+
+        else:
+            st.info("No report is available for this review.")
 
 
 else:
 
-    st.info("Configure and start a code review.")
+    st.info("Select a review source and start a review to see results here.")

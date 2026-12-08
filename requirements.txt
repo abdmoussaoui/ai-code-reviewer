@@ -117,3 +117,4 @@ websockets==16.1.1
 wrapt==2.5.2
 xxhash==4.1.0
 zstandard==0.25.0
+reportlab==5.1.0
