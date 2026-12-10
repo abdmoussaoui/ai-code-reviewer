@@ -158,7 +158,9 @@ python -m tests.demo_global_validation
 python -m tests.demo_optimization_benchmark --runs 3 --seed 42
 ```
 
-Dernière validation communiquée : **297 tests réussis**. La validation globale couvre également les cinq modes d'orchestration, une modification saine et l'absence de modification.
+Validation du 10 décembre 2026 dans des environnements virtuels isolés Windows (Python 3.10.0) et Ubuntu (Python 3.12.3) : **308 tests réussis sans exclusion**, **7/7 scénarios de validation globale réussis**, **`pip check` réussi** et **évaluation expérimentale réussie**, avec les résultats expérimentaux d'origine préservés. Le démarrage Streamlit et le rendu SVG Graphviz ont également été vérifiés. La validation globale couvre les cinq modes d'orchestration, une modification saine et l'absence de modification. Ces vérifications locales ne constituent pas une validation du service Community Cloud lui-même.
+
+Sous Windows, si Semgrep échoue avec `ca_certs_iter_on_anchors: CertOpenSystemStore returned NULL`, vérifier les permissions de l'environnement d'exécution avant de modifier les dépendances. Un bac à sable peut refuser l'ouverture du magasin de certificats Windows ROOT (erreur Windows 5 : accès refusé), même pour une analyse utilisant uniquement les règles locales. Exécuter les commandes de validation dans un terminal disposant de l'accès normal au magasin de certificats, ou autoriser explicitement ces commandes dans l'outil qui les lance. Conserver la vérification TLS et les règles de sécurité actives ; ne pas remplacer les certificats et ne pas désactiver Semgrep pour contourner cette erreur.
 
 Sur le scénario de référence, le traitement par lots a réduit les appels externes à Bandit et Semgrep de 12 à 4. Les expériences d'optimisation ont contrôlé l'équivalence des observations. Les temps dépendent de la configuration matérielle, des outils et de l'état du cache.
 
@@ -264,3 +266,19 @@ de le partager.
 
 L'export PDF nécessite une police Unicode compatible,
 telle qu'Arial sous Windows ou DejaVu Sans.
+
+## Déploiement sur Streamlit Community Cloud
+
+1. Publier les changements dans votre dépôt GitHub, puis créer une application sur [Streamlit Community Cloud](https://share.streamlit.io/). Sélectionner le dépôt, la branche et **`app.py`** comme fichier principal.
+2. Dans **Advanced settings**, choisir Python **3.10** si cette version est proposée ; elle correspond à l'environnement Windows de référence. Community Cloud ne garantit que les versions de Python recevant encore des correctifs de sécurité : si 3.10 n'est plus proposée, choisir une version disponible et valider à nouveau l'application et les tests avant utilisation. La version Python se choisit à la création ; pour changer celle d'une application existante, il faut la redéployer.
+3. `requirements.txt` installe les dépendances Python directes ; `packages.txt` installe Graphviz (`dot`) et les polices DejaVu (`fonts-dejavu-core` et `fonts-dejavu-extra`, nécessaires notamment aux variantes italiques des PDF). Le rendu dépend des paquets Linux et des ressources disponibles sur Community Cloud.
+4. Facultatif : dans **Advanced settings → Secrets**, ajouter une clé TOML à la racine :
+
+   ```toml
+   GROQ_API_KEY = "votre-cle"
+   ```
+
+   Ne jamais publier la vraie clé ni `.streamlit/secrets.toml`. Streamlit expose les secrets placés à la racine comme variables d'environnement. Sans clé et avec le LLM désactivé, la synthèse reste en mode `LOCAL_ONLY`. Si le LLM est activé sans clé ou si le service échoue, le mécanisme de repli existant s'applique.
+5. Cliquer sur **Deploy**, puis contrôler les journaux et essayer une PR GitHub publique, l'analyse de sécurité et les exports Markdown/PDF. Les dossiers locaux saisis dans l'interface sont ceux du serveur Linux, pas ceux du navigateur ; les PR publiques exigent un accès réseau à GitHub et restent soumises à ses limites. L'utilisation du LLM transmet les données de synthèse au fournisseur Groq.
+
+Documentation : [dépendances système](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), [déploiement et version Python](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), [gestion des secrets](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
