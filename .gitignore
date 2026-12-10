@@ -1,6 +1,7 @@
 
 # Python virtual environments
 .venv/
+.venv-*/
 venv/
 
 # Python cache and compiled files
@@ -30,3 +31,6 @@ reports/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Streamlit local secrets
+.streamlit/secrets.toml

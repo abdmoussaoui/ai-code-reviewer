@@ -1,0 +1,3 @@
+graphviz
+fonts-dejavu-core
+fonts-dejavu-extra
