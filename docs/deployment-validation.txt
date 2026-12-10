@@ -1,0 +1,79 @@
+﻿Deployment validation investigation - 2026-12-10
+
+Baseline
+- v1.0.0 resolves to HEAD: 86718176f8c0821cead3077512f8f50911aa8173.
+- Source, application, rules, tests, examples and original evaluation files are unchanged.
+- Initial uncommitted changes: direct requirements replacing the Windows freeze,
+  deployment documentation, ignored Streamlit secrets, and new packages.txt.
+
+Windows Semgrep root cause
+- The unchanged Semgrep 1.188.0 native executable fails in the restricted sandbox:
+  ca_certs_iter_on_anchors: CertOpenSystemStore returned NULL.
+- Direct CertOpenSystemStoreW(NULL, ROOT) in that sandbox returns NULL and
+  GetLastError=5 (Access denied).
+- The identical scan outside the sandbox succeeds and detects unsafe eval.
+- The direct ROOT-store probe outside the sandbox returns a non-NULL handle.
+  GetLastError is not meaningful after a successful call.
+- The crash occurs during native networking/TLS context initialization, even with
+  local rules, disabled metrics and disabled version checks.
+- This is an execution-environment permission failure, not a missing certificate
+  or evidence of a pywin32/dependency regression.
+- pywin32 was already installed in the failing original environment. Semgrep
+  declares pywin32==311 with sys_platform == win32 and installs it transitively.
+- Resolution: run validation with normal Windows certificate-store access.
+  No TLS bypass, replacement trust bundle, Semgrep suppression or rule change.
+
+Dependency gaps found and fixed
+- Added pypdf==7.3.1 to validation dependencies, matching the original environment.
+  It was absent even from the baseline freeze; a clean install otherwise yielded
+  307 passed and one existing importorskip. The final runs execute all 308 tests.
+- Added fonts-dejavu-extra to packages.txt. Ubuntu fonts-dejavu-core alone lacked
+  DejaVuSans-Oblique.ttf and DejaVuSans-BoldOblique.ttf; seven PDF tests failed.
+  All pass after installing the extra font package. PDF behavior is unchanged.
+- Clean Windows resolution retains all 120 baseline pinned packages. Before the
+  added pypdf requirement, only idna (3.20 -> 3.21) and protobuf
+  (7.36.2 -> 7.37.0) differed from baseline versions.
+
+Verified results
+Original Windows environment, Python 3.10.0:
+- 308 passed in 742.19 seconds; no skips.
+- End-to-end: 7/7; baseline and reference inputs unchanged.
+- pip check: SUCCESS.
+
+Isolated Windows environment .venv-clean, Python 3.10.0:
+- include-system-site-packages=false.
+- Final suite: 308 passed in 493.47 seconds; no skips.
+- End-to-end: 7/7; baseline and reference inputs unchanged.
+- pip check: SUCCESS.
+- Experimental evaluation: SUCCESS; generated outputs redirected to a temporary
+  directory; original evaluation files checked byte-for-byte unchanged.
+- Real Graphviz SVG rendering: SUCCESS.
+- Streamlit initial page via AppTest: SUCCESS.
+
+Isolated Ubuntu WSL environment, Python 3.12.3:
+- Requirements install and pip check: SUCCESS.
+- System dependencies: graphviz, fonts-dejavu-core, fonts-dejavu-extra.
+- Final suite: 308 passed in 251.59 seconds; no skips.
+- End-to-end: 7/7; baseline and reference inputs unchanged.
+- Experimental evaluation, real Graphviz rendering and Streamlit AppTest: SUCCESS.
+- Original experimental files checked byte-for-byte unchanged.
+
+Evidence and reproduction
+- python -m pip install -r requirements.txt
+- python -m pip check
+- python -m pytest tests/ -q -rs
+- python -m tests.demo_global_validation
+- Ignored local evidence: reports/windows-clean-tests.log,
+  reports/linux-tests-final.log, reports/linux-e2e.log,
+  reports/windows-smoke.log, reports/linux-smoke.log.
+- reports/deployment_smoke.py redirects evaluation output to a temporary directory
+  and verifies original evaluation files are unchanged; also checks SVG and UI.
+- Normal Windows certificate-store access is necessary for these Semgrep runs.
+
+Limits
+- Streamlit Community Cloud was not deployed or tested.
+- AppTest validates initial page execution, not every browser interaction.
+- Ubuntu WSL validation is not proof of all Linux distributions or Python versions.
+- Dependency resolution includes unpinned transitive packages; future installs
+  may resolve different versions.
+- No commit, push, tag change, security-rule change or interface redesign.
